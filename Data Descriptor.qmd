@@ -13,42 +13,36 @@ execute:
 
 ## Abstract
 
-This dataset combines positioning observations from four vehicle-mounted cameras with vehicle telemetry and a modeled spatial reference for an urban drive in Lincoln, Nebraska. The recording, acquired on 13 July 2026, comprises three laps and includes 51,460 camera positioning observations at nominal frequencies of 1 or 10 Hz. Vehicle speed, engine speed, throttle position, and two trailer connector electrical signals are retained on a common time axis. A set of 375 manually placed annotations defines 374 reference intervals. We reconstructed the lane paths using a saved snapshot of Lincoln pavement markings and curblines, together with recorded lane and maneuver choices. Vehicle progress between annotations is reconstructed from integrated on-board diagnostic speed along modeled lane paths, with cached terrain elevations used for distance adjustment. The data include original format extractions, synchronized observations, annotation records, per-observation error distance and direction, and separate interval-quality flags.
+This dataset combines position and movement data from four vehicle-mounted dashcams with vehicle telemetry and a position reference based on manually labeled locations. We drove the same route in Lincoln, Nebraska, three times on July 13, 2026. We refer to each trip around the route as a lap. Across the three laps, the cameras recorded over 50,000 GPS observations at nominal rates of 1 Hz for three cameras and 10 Hz for the fourth. We recorded vehicle telemetry through the OBD-II port and brake and turn signal activity from two wires on the trailer connector. After the drive, we manually marked 375 vehicle locations, which defined 374 intervals. We reconstructed the lane paths using Lincoln pavement markings and curblines, along with notes on the vehicle’s lane and maneuvers. Between marked locations, we estimated the vehicle’s position using the reconstructed path, distance traveled from OBD speed, and local elevation data.
 
 
 ## Background & Summary
 
-Positioning observations recorded by consumer cameras can provide a time indexed account of vehicle movement alongside video. Comparing these observations requires more than placing several tracks on a map. Each device stores telemetry differently, sampling rates differ, recording files are split into clips, and vehicle mounted recorders may use clocks that do not agree. A second difficulty is the construction of a reference trajectory against which the positions can be evaluated. A reference obtained by averaging the receivers being evaluated would share their errors and would not provide an independent spatial comparison, as obstructions that cause GPS errors could cause similar errors across separate devices.
+Each camera recorded GPS positions alongside its video. The cameras updated their positions at different times and at different rates, so we had to account for those differences when combining the data. We needed a separate reference for the vehicle’s path to assess the cameras’ GPS errors. GPS errors can be similar in size and direction across cameras, so even their average position can be biased.
 
-Four cameras recorded the same drive, and a separate vehicle logger collected speed and other telemetry. Published road markings and curblines supplied spatial geometry, while we used the reviewed annotations to specify the vehicle's lane and maneuver choices. Vehicle speed supplied the timing of progress along each reference path. The resulting error records remain linked to the source camera, clip, and telemetry sample.
-
-The collection represents one vehicle, one recording session, and three laps of a repeated urban route. The files distinguish three kinds of information: observations reported by devices, positions manually interpreted from video and imagery, and positions calculated using the vehicle's intended path and odometry.
-
-Section not complete
+Four cameras recorded the same drive while a separate computer logged vehicle telemetry and the trailer connector’s brake and turn signals. We used published road markings and curblines alongside manually marked vehicle positions to reconstruct the path. We then used vehicle speed and local elevation to estimate where the vehicle was along that path over time. Where a reference position was available, we compared it with the camera’s GPS reading to estimate the position error.
 
 ## Methods
 
 ### Study design and recording context
 
-The drive took place in Lincoln, Nebraska, on 13 July 2026 using a 2023 Toyota 4Runner SR5. The common analysis origin was 10:28:00 UTC, equivalent to 05:28:00 Central Daylight Time. Three laps were annotated. The final annotation occurred at 3952.47 s after the origin, corresponding to approximately 65 min 52 s of reference coverage. The extraction window extended to 11:40 UTC to include the relevant end-of-drive camera records; this padded limit is not the duration of the annotated route.
+We drove a 2023 Toyota 4Runner SR5 in Lincoln, Nebraska, on July 13, 2026. We used 10:28:00 UTC (5:28:00 a.m. Central Daylight Time) as the time origin for the drive. The final manual annotation was 3,952.47 seconds after that point, so the three annotated laps covered about an hour and six minutes. The recordings extended beyond the annotated laps because we allowed extra time to make sure the devices were running.
 
 
 
 ### Instrumentation and vehicle telemetry
 
-The drive used four dashcams Garmin Dash Cam X310, REDTIGER F7N Touch, ROVE R2-4K Dual, and GoPro HERO13 Black. The four cameras were mounted near the rear-view mirror (@fig-dashcam-setup). The nominal GPS extraction interval is 1 s for Garmin, REDTIGER, and ROVE, and 0.1 s for GoPro HERO13 Black. These are telemetry sampling intervals; they do not describe the video frame rates. Many modern dashcams save drive footage in the form of several small clips, so the footage is split originally 68 Garmin clips, two GoPro clips, 68 REDTIGER clips, and 67 ROVE clips.
+We used four dashcams: the Garmin Dash Cam X310, REDTIGER F7N Touch, ROVE R2-4K Dual, and GoPro HERO13 Black. We mounted all four near the rear-view mirror (@fig-dashcam-setup). The nominal GPS sampling rate was 1 Hz for the Garmin, REDTIGER, and ROVE and 10 Hz for the GoPro.
+
+Dashcams often save footage in short clips. Our footage was split into 68 Garmin clips, two GoPro clips, 68 REDTIGER clips, and 67 ROVE clips.
 
 ![The four dashcams mounted near the vehicle's rear-view mirror.](images%20and%20figures/dashcam-setup.jpg){#fig-dashcam-setup fig-alt="Four dashcams mounted on the windshield around the rear-view mirror, viewed from inside the vehicle." width=100%}
-
-A separate Raspberry Pi logger combined on-board diagnostic (OBD-II) information with Arduino serial readings. The project hardware record identifies an OBDLink EX adapter. The logger measured engine speed, vehicle speed, and throttle position, while a separate reader received an Arduino elapsed-millisecond counter and the binary states of the yellow and green trailer connector wires. The software sampled the most recent values into a CSV at a target rate of 10 Hz. Background sensor updates and CSV logging were asynchronous, so successive rows may contain repeated sensor values. Connection flags identify whether the interfaces were connected; they do not certify that each sensor reading was newly acquired at that logging tick.
-
-The logger converted OBD speed from kilometres per hour to miles per hour and rounded it to one decimal place before writing Speed_MPH. This recorded value was later converted to metres per second for analysis. Engine speed and throttle readings were retained alongside the electrical states. The two trailer wires carry combined brake and indicator activity. Their instantaneous binary values do not uniquely identify braking, turning, or hazard light use; the raw states were therefore preserved. The flashing activity of the tailights is described in terms of intended action (e.g. using the right blinker, activating the hazards, braking.)
 
 ### Workflow and preservation of source observations
 
 ![](docs/assets/pipeline-original.svg){fig-alt="Project pipeline"}
 
-The analysis begins with the individual camera CSVs in [Data Raw/Dashcam Extract](Data%20Raw/Dashcam%20Extract/) and the [original Pi log](Data%20Raw/pi/car_telemetry.csv). In this descriptor, these CSVs are the source observations. Clock and speed-unit harmonization produces the combined tables; reviewed annotations, the [saved GIS inputs](pipeline/04_lane/inputs/gis/), [lane choices](pipeline/04_lane/inputs/laneChoices.json), and OBD speed then define the modeled reference trajectory and per-observation GPS errors.
+The analysis begins with the individual camera CSVs in [Data Raw/Dashcam Extract](Data%20Raw/Dashcam%20Extract/) and the [original Raspberry Pi log](Data%20Raw/pi/car_telemetry.csv). In this descriptor, these files are the source observations. We aligned the timestamps, converted speeds to common units, and combined the camera observations in one table. We then used manual annotations, [GIS data](pipeline/04_lane/inputs/gis/), [lane choices](pipeline/04_lane/inputs/laneChoices.json), and OBD speed to estimate the vehicle’s reference position. Where a reference was available, we calculated the position error for each camera GPS reading.
 
 ![Analysis workflow from the individual camera CSVs and Pi log to synchronized tables, a reviewed spatial reference, and GPS-error analysis.](docs/assets/data-workflow.svg)
 
@@ -76,24 +70,23 @@ We used the same stationary-orientation protocol for GoPro, ROVE, and REDTIGER, 
 
 ### Time synchronization and unit harmonization
 
-The individual REDTIGER and ROVE CSVs report speed in knots (nautical miles per hour). Garmin reports mph, and the GoPro CSV reports km/h. The combined camera table expresses all speeds in m/s.
+The REDTIGER and ROVE cameras report speed in knots. Garmin reports speed in miles per hour, and GoPro reports it in kilometers per hour. In the combined camera table, all speeds are in meters per second.
 
-All synchronized observations use timeSec, the elapsed number of seconds relative to the drive origin. For a camera observation, the decoded GPS timestamp is converted to elapsed UTC time and the configured cameraClockFastSec value is subtracted. All four camera corrections are currently zero. Camera speed is converted to metres per second using 0.44704 for miles per hour and division by 3.6 for kilometres per hour, and multiplication by 1852/3600 for knots. The accepted fix labels are fix, active, 2D, and 3D.
+The variable `timeSec` gives the number of seconds since the drive’s time origin. For each camera observation, we calculate the elapsed time from its UTC GPS timestamp and subtract the configured `cameraClockFastSec` value. All four camera corrections are zero for this drive.
 
-The Pi clock had an incorrect calendar date as well as an offset. The working configuration identifies 2026-03-02 00:39:16 as a Pi-clock anchor. Raw Pi records earlier than this anchor are removed from the synchronized vehicle table, while the original log remains available.
+Each camera reports a label for its GPS fix status. The accepted labels in this dataset are `fix`, `active`, `2D`, and `3D`. For GoPro, we accept either a 2D or a 3D fix for the horizontal position comparison. The GoPro readings in this drive were labeled `3D`.
 
+The Raspberry Pi logged vehicle telemetry and the trailer connector signals with an incorrect date and time, so we corrected its timestamps when combining the data. The mapping is `timeSec = (Pi timestamp − 2026-03-02 00:39:16) − 125.2 s`, as recorded in [settings.json](settings.json). We apply the correction once. Negative `timeSec` values in the vehicle table represent readings from before the drive’s time origin.
 
-The mapping is `timeSec = (Pi timestamp − 2026-03-02 00:39:16) − 125.2 s`, as recorded in [settings.json](settings.json). The correction is applied once, during combination. Negative timeSec values in vehicle.csv are expected and represent the retained pre-origin portion of the log. 
-
-Combination creates a long format camera table without reducing GoPro to the sampling rate of the other cameras. readingIndex is assigned chronologically within each camera across all clips. It is distinct from sampleIndex, which is local to a source clip. The combination stage rejects duplicate camera timestamps and non-increasing synchronized vehicle times. The result is [dashcams.csv](Data/dashcams.csv) together with [vehicle.csv](Data/vehicle.csv), produced by [combineTelemetry.r](pipeline/02_extract/combineTelemetry.r).
+We use [combineTelemetry.r](pipeline/02_extract/combineTelemetry.r) to produce [dashcams.csv](Data/dashcams.csv) and [vehicle.csv](Data/vehicle.csv). The camera table keeps one row per observation, preserving GoPro’s higher sampling rate. Within each camera, `readingIndex` follows chronological order across all clips, while `sampleIndex` identifies a reading within its source clip. The combination stage rejects duplicate timestamps within a camera and synchronized vehicle timestamps that do not increase.
 
 ### Video review and manual annotation
 
-Manual annotations were created by one person viewing the dashcam footage. During the viewing, they had marked when certain actions had taken place during the drive, such as stopping at a stop sign, and recorded the predicted position of the car based on the footage, as well as a confidence value. Confidence percentages were chosen subjectively by that researcher.
+One reviewer watched the dashcam footage and marked actions such as stops. For each point, the reviewer estimated the vehicle’s location and assigned a subjective confidence value. A higher value meant the reviewer was more confident about the marked location.
 
 The [original annotation file](Annotation%20Data/original_annotation/anno%208%2011%202026.csv) contains 375 points across three laps. Each point has a drive time, map position, lap identifier, confidence value, notes, and selected event triggers. Events include entering or leaving intersections, beginning or finishing stops, blinker activation, lane change boundaries, and turn boundaries outside intersections. A held location flag and a stop group identifier preserve repeated positions during stationary periods. Point identifiers are stable and run from 0 to 374.
 
-The [current review application](pipeline/03_annotate/) displays GoPro video, a Leaflet map using cached Esri imagery, and nearby vehicle telemetry. It also exposes nearby camera GPS values. An average of available camera fixes may center the map viewport, but it does not change a chosen annotation coordinate. The original annotation save also retains GPS display values. Consequently, although the lane builder does not numerically fit its geometry to camera GPS, annotation should not be described as blinded to GPS information.
+The [review application](pipeline/03_annotate/) displays GoPro video, a Leaflet map with cached Esri imagery, nearby vehicle telemetry, and nearby camera GPS readings. The average of available camera fixes can center the map view without changing the coordinate selected by the reviewer. The original annotation file also retains the GPS values shown. Because the reviewer could see these readings while placing points, the annotations were not blinded to camera GPS.
 
 ### Imagery and spatial observations
 
@@ -415,15 +408,11 @@ File: [Data/referenceIntervals.csv](Data/referenceIntervals.csv).
 
 ### Inertial units and baseline checks
 
-The inertial columns are retained for provenance and exploratory use. [The combination stage](pipeline/02_extract/combineTelemetry.r) does not include them in the combined camera table, and they do not drive the present GPS-error or autocorrelation analysis.
-
 The saved GoPro, ROVE, and REDTIGER sensor offsets and scale factors are applied without removing gravity or rotating the readings into vehicle coordinates. During sustained stops in each lap, we found median REDTIGER integer values of X = −1 and Y = −3, corresponding to approximately −0.0296 g and −0.1077 g after correction. These two components do not have to combine to 1 g because the third component is unavailable. Stop values cannot by themselves distinguish mounting tilt, road grade, sensor bias, and firmware processing.
 
 ### Checks during the designated stationary periods
 
-The initial stop, two pauses between laps, and final stop were checked using full-rate inertial samples. Annotation intervals were trimmed by 15 s at both ends; the nearest OBD row had to be connected, within 0.25 s, and report zero speed. The final interval was limited to available OBD coverage. REDTIGER's median original X/Y integer values were −1/−3 in every selected stop. GoPro's gyro also had small nonzero stationary baselines that varied between stops.
-
-The [stationary review](pipeline/05_analysis/checkStationary.py) and [detailed results](Data/inertial/stationaryReview.json) preserve axis variation and trends. These repeated stops establish observed baseline stability in the installed orientation. The camera tables and inertial derivatives use the same saved acceleration correction; gravity remains in both. Gyroscope values are unchanged.
+We used full-rate inertial samples to [check the initial stop, the two pauses between laps, and the final stop](pipeline/05_analysis/checkStationary.py). We trimmed 15 seconds from both ends of each annotated stop. For each retained sample, the nearest OBD record had to be within 0.25 seconds, show an active connection, and report zero speed. The final interval ended when OBD coverage ended. In the [results for all four stops](Data/inertial/stationaryReview.json), REDTIGER’s median raw integer readings were −1 on X and −3 on Y. GoPro’s gyroscope also showed small nonzero readings at rest, with a different baseline at each stop.
 
 
 
