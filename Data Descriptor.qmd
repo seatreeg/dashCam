@@ -484,6 +484,27 @@ We also compared the two paths against the [average GPS position](Data/gpsErrors
 
 </details>
 
+![Close agreement on lap 2. Both intervals passed the reference checks. At point 139, the two estimates were 1.05 m apart along the path, compared with 28.84 m at point 56. Panel B uses the same scale as the earlier example. The shared starting distance uses the GPS average interpolated between 1497 and 1498 s. Agreement alone cannot establish the car’s true position.](docs/assets/annotation-139.png){#fig-annotation-139 .lightbox fig-alt="The scaled reference and unscaled OBD estimate nearly overlap from point 138 to point 140. At 1506 seconds, they are 0.94 m and 1.16 m from the four-camera GPS average, respectively." width=100%}
+
+<details>
+<summary>Distance to the four-camera GPS average near point 139</summary>
+
+| Drive time (s) | Scaled reference (m) | Unscaled OBD estimate (m) |
+|---:|---:|---:|
+| 1498 | 0.81 | 0.72 |
+| 1499 | 0.98 | 0.80 |
+| 1500 | 0.76 | 0.49 |
+| 1501 | 0.64 | 0.31 |
+| 1502 | 0.77 | 0.40 |
+| 1503 | 0.92 | 0.49 |
+| 1504 | 0.91 | 0.61 |
+| 1505 | 0.87 | 0.89 |
+| 1506 | 0.94 | 1.16 |
+| 1507 | 0.90 | 0.94 |
+| **Mean** | **0.85** | **0.68** |
+
+</details>
+
 ## Data Overview
 
 The saved collection contains 51,460 original camera observations, 38,767 synchronized vehicle rows, and 375 annotations defining 374 intervals. The reference spans 0–3,952.47 s. Camera observations extend to 3,994 s, so some final observations fall outside reference coverage.
