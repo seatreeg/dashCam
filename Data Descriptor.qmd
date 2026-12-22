@@ -436,19 +436,6 @@ During the stops, REDTIGER's median raw accelerometer readings for X and Y were 
 
 ![Median three-axis acceleration magnitude at each stop. The dashed line marks 1 g. REDTIGER records only two usable axes, so its total magnitude is unavailable.](docs/assets/stationary-acceleration.png){#fig-stationary-acceleration .lightbox fig-alt="At the four stops, GoPro medians range from 0.989 to 0.993 g and ROVE medians from 0.944 to 0.949 g." width=100%}
 
-<details class="stop-map">
-<summary>Map of the four modeled stop positions</summary>
-
-![](docs/assets/stops-map.jpg){.lightbox fig-alt="Aerial view of the starting area. An inset separates the four modeled stop locations, which cluster along a landscaped strip in this image." width=100%}
-
-The four modeled stop positions lie within 1.7 m of one another. They appear over a landscaped strip in this aerial image. The markers show the positions used in the model. The car’s exact position at each stop remains uncertain.
-
-</details>
-
-
-
-
-
 ### Annotation timing diagnostic
 
 When we build the reference car location, the reference car is required to progress from each annotation point to the next smoothly during the recorded time frame. For example, the car may have to travel from point 1 to point 2 in 20 seconds and from point 2 to point 3 in 10 seconds. The speed is scaled to ensure that the reference car arrives at each point at the correct time.
