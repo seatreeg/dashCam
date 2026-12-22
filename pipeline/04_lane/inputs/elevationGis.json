@@ -1213,6 +1213,28 @@
           "AcquisitionDate": "2/4/2017"
         }
       }
+    },
+    "138669_904311": {
+      "value_m": 351.655181885,
+      "url": "https://epqs.nationalmap.gov/v1/json?x=-96.7072607819&y=40.8222721220&wkid=4326&units=Meters&includeDate=true",
+      "fetched_utc": "2026-12-22T12:07:54.111415+00:00",
+      "response": {
+        "location": {
+          "x": -96.7072607819,
+          "y": 40.822272122,
+          "spatialReference": {
+            "wkid": 4326,
+            "latestWkid": 4326
+          }
+        },
+        "locationId": 0,
+        "value": "351.655181885",
+        "rasterId": 119653,
+        "resolution": 1,
+        "attributes": {
+          "AcquisitionDate": "2/4/2017"
+        }
+      }
     }
   }
 }

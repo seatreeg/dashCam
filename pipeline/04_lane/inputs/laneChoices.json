@@ -1,6 +1,15 @@
 {
-  "status": "Lane choices and generated route visually accepted by the project author on 2026-11-16",
+  "status": "Previous route visually accepted by the project author on 2026-11-16. Roundabout revision pending visual review.",
   "basis": "Saved video/map annotation events, explicit lane choices, and selected municipal feature IDs. Feature coordinates come from the frozen city snapshot. No hand-drawn path is read by this builder.",
+  "paired_marking_connectors": [
+    {
+      "id": "north10_roundabout",
+      "spans": [[60, 61], [181, 182], [312, 313]],
+      "left_id": 52381,
+      "right_id": 9578,
+      "approach_m": 10
+    }
+  ],
   "roads": [
     {
       "id": "s21_out",

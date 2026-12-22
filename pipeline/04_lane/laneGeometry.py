@@ -4,6 +4,7 @@ The hand-drawn reference is not read here. All extrapolations/joins are modeled.
 """
 import collections, json, math, pathlib
 import numpy as np
+from scipy.interpolate import CubicSpline
 from scipy.ndimage import median_filter, gaussian_filter1d
 from scipy.signal import savgol_filter
 from scipy.spatial import cKDTree
@@ -237,6 +238,79 @@ for i, a in enumerate(A):
             stop_anchor = None
         elif i < len(A) - 1:
             stationary_intervals.add(i)
+
+def paired_connector(choice, start, end):
+    """Join existing approaches through the midpoints of two mapped lane edges."""
+    if (end != start + 1 or start in paths or start in stationary_intervals
+            or start - 1 not in paths or end not in paths):
+        raise ValueError(f"Expected a moving gap between two modeled intervals at {start}")
+    incoming = np.asarray(paths[start - 1]['xy'])
+    outgoing = np.asarray(paths[end]['xy'])
+    p, q = incoming[-1], outgoing[0]
+    ids = [choice['left_id'], choice['right_id']]
+    edges = []
+    for oid in ids:
+        parts = mark[oid]['geometry']['paths']
+        if len(parts) != 1 or len(parts[0]) < 2:
+            raise ValueError(f"Expected one continuous marking for {oid}")
+        edge = np.asarray(parts[0], float)[:, :2] - p
+        if (edge[-1] - edge[0]) @ (q - p) < 0:
+            edge = edge[::-1]
+        edges.append(edge)
+
+    # Different feature lengths and vertex spacings rule out matching by vertex index.
+    axis = normalize(sum(normalize(e[-1] - e[0]) for e in edges))
+    normal = np.array([-axis[1], axis[0]])
+    along = [edge @ axis for edge in edges]
+    lo = max(s[0] for s in along)
+    hi = min(s[-1] for s in along)
+    if any(np.any(np.diff(s) <= 0) for s in along) or not 0 < lo < hi < (q - p) @ axis:
+        raise ValueError(f"Invalid marking overlap in interval {start}")
+    # Take five cross-sections over the shared extent, including both ends.
+    stations = np.linspace(lo, hi, 5)
+    offsets = [edge @ normal for edge in edges]
+    left, right = [np.interp(stations, s, y) for s, y in zip(along, offsets)]
+    centers = p + np.outer(stations, axis) + np.outer((left + right) / 2, normal)
+
+    # Begin before the entry anchor to avoid an abrupt steering change there.
+    # Interpolate the anchor itself and preserve both exterior travel directions.
+    tail = np.r_[0, np.cumsum(np.linalg.norm(np.diff(incoming, axis=0), axis=1)[::-1])]
+    cut = len(incoming) - 1 - np.argmin(abs(tail - choice['approach_m']))
+    if not 0 < cut < len(incoming) - 1:
+        raise ValueError(f"Insufficient approach for interval {start}")
+    knots = np.vstack([incoming[cut], p, centers, q])
+    distance = np.r_[0, np.cumsum(np.linalg.norm(np.diff(knots, axis=0), axis=1))]
+    h0 = normalize(incoming[cut] - incoming[cut - 1])
+    h1 = normalize(outgoing[1] - q)
+    fit = CubicSpline(distance, knots, axis=0, bc_type=((1, h0), (1, h1)))
+    incoming[cut + 1:-1] = fit(np.linspace(0, distance[1], len(incoming) - cut)[1:-1])
+    count = math.ceil((distance[-1] - distance[1]) / 0.5) + 1
+    coords = fit(np.linspace(distance[1], distance[-1], count))
+    coords[0], coords[-1] = p, q
+    progress = (coords - p) @ axis
+    if np.any(np.diff(progress) <= 0):
+        raise ValueError(f"Connector reverses direction in interval {start}")
+    # Check every vertex of all three polylines within the shared extent.
+    checks = np.unique(np.concatenate([progress, *along]))
+    checks = checks[(checks >= lo) & (checks <= hi)]
+    lateral = np.interp(checks, progress, (coords - p) @ normal)
+    left, right = [np.interp(checks, s, y) for s, y in zip(along, offsets)]
+    if np.any((lateral <= right) | (lateral >= left)):
+        raise ValueError(f"Connector leaves the marked lane in interval {start}")
+
+    approach = paths[start - 1]
+    approach['xy'] = incoming.tolist()
+    approach['method'] += ' + smooth approach to paired markings'
+    approach['source_ids'] = approach['source_ids'] + ids
+    paths[start] = dict(interval=start, lap=A[start]['lap'], xy=coords.tolist(),
+                        road=choice['id'], source_ids=ids, geometry_is_modeled=True,
+                        method='spline through lane midpoints between paired markings')
+
+for choice in CHOICES.get('paired_marking_connectors', []):
+    for start, end in choice['spans']:
+        paired_connector(choice, start, end)
+
+
 in_intersection = False
 in_turn = False
 for i in range(len(A) - 1):
