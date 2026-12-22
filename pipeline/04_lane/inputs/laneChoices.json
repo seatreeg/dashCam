@@ -421,19 +421,24 @@
         ]
       ],
       "seed_id": 9894,
+      "keep_first_vertices": {
+        "9894": 2
+      },
       "allowed_source_ids": [
         9894,
+        9892,
         38440
       ],
       "max_seam_lateral_m": 8,
       "rules": [
-        4
+        4,
+        9
       ],
       "segment": "21ST",
       "side": -1,
       "width_mode": "measured_side",
       "max_width_m": 9.5,
-      "lane": "northbound through lane, east of the eastern yellow edge of the center turn lane"
+      "lane": "northbound through lane on S 21st. Follow the straight part of 9894, then the white divider 9892 as the double yellow bends into the left-turn lane."
     }
   ],
   "maneuver_headings": [

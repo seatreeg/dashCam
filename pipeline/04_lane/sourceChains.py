@@ -63,6 +63,12 @@ for cfg in CFG['roads']:
         for part, path in enumerate(f.get('geometry', {}).get('paths', [])):
             if len(path) < 2:
                 continue
+            # Stop at a saved source vertex when a marking veers into another lane.
+            count = cfg.get('keep_first_vertices', {}).get(str(oid))
+            if count is not None:
+                if len(f['geometry']['paths']) != 1 or not 2 <= count <= len(path):
+                    raise ValueError(f'Invalid vertex selection for marking {oid}')
+                path = path[:count]
             pp = dense(np.array(path)[:, :2])
             dist = guide.query(pp)[0]
             if np.min(dist) > 45:
