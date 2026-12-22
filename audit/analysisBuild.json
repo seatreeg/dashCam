@@ -70,7 +70,7 @@
     "pipeline/04_lane/inputs/gis/markings_012.json": "0160cae5aacd6ffb2fc98148d61541734399fade822488b1317661c1a300b1c3",
     "pipeline/04_lane/inputs/gis/markings_ids.json": "5643a2fae9e7eb338528e050b66968035e89e10419ff9077e61f139cf173d348",
     "pipeline/04_lane/inputs/gis/markings_metadata.json": "91ddae5fb222564319f521684cfa1835ae442dd100b49bc24c9bf52e3e22b171",
-    "pipeline/04_lane/inputs/laneChoices.json": "3aca8cb65c4fe8907ddd29344f5d70c6a2bff8256e4c407b9c6dc22a43bdff61",
+    "pipeline/04_lane/inputs/laneChoices.json": "453b6ec98231177205f7ec7457be8045cbcebed8e5f609e384ef7fed8d1061b7",
     "pipeline/04_lane/inputs/reviewExclusions.json": "cc0c175948a5ccf54f55a24bce614b5b57b62e6dcf6a73e0a193abaeb5d7d559",
     "pipeline/04_lane/interpolateCar.R": "eb6d850adca4d07f08200a55b2bae3f3f23dcbc43ef60215796556030e40a8bd",
     "pipeline/04_lane/laneGeometry.py": "b96e1461a8e6ac54f693141349e8023e789b7c05016e2cd5a933cf725b9ee017",
@@ -80,17 +80,17 @@
     "runAnalysis.R": "2f39f465dbc9e4fed76460dfbe5a175db23170b65d44ab0a32a30f7c2c38d120"
   },
   "outputs": {
-    "Data/carPath.csv": "b25bdb9bbf1cebe42cdec04bad4bcda96b36d1c6d0c1d4ebccb0ef7cc4444f23",
+    "Data/carPath.csv": "628219b0fd45520959e3fde0ffbc3b59469f777d4240a3ab224c3d95b7794a65",
     "Data/dashcams.csv": "9a0e5f9d31500e6a5c09ba75832c865737626c435fd461bc8e36773a4ca76bb9",
-    "Data/gpsErrors.csv": "189a4579ad070385548bfb7a55847a3dba31b0785547390908e0902a503ce128",
+    "Data/gpsErrors.csv": "177e3eb652bbb27ee84bede8e39d14e39d14858fe81c7edb624ef79b36c6b750",
     "Data/laneGeometry/annotationsUtm.json": "dde90a7451384c80fa0cd3b64cca523a53ca650e890f485f5a681e7c1fdf5b68",
-    "Data/laneGeometry/geometryBuild.json": "ecd840dbb329d7c8ab29ff267c01c7577a8f19a025eba68af7911ceddb815a1e",
-    "Data/laneGeometry/laneAnchors.json": "0bafeaa36fbbac864ac623f83aa9c21c28665d0647183aee97755835b4bbb177",
-    "Data/laneGeometry/lanePaths.geojson": "3cfedded9c38d4e7c5c994d1e032bcd85a06a33715e54c1ab359f8c2557c0ebf",
-    "Data/laneGeometry/laneRoute.json": "741ebf8b1dcce9c862648d4beff204f996adce7c9886b0736b136ccd78d55eaf",
-    "Data/laneGeometry/sourceChains.json": "fe428120c4ed9118133feac91ffa86d37d1211c8cd674aa4abb196b14cc4edb3",
-    "Data/laneGeometry/sourceGuidedGeometry.json": "5a00608ead00db367bd4b828798d93140ff487ec83fea424497dab3e310a67ce",
-    "Data/referenceIntervals.csv": "10565a3a678c4502d571be151755f6aa297a31921006ba92973a73bfdb290749",
+    "Data/laneGeometry/geometryBuild.json": "ebb6473fb209a0e7841f36b3070679eb7048b322c407746f7d55d03a2681779f",
+    "Data/laneGeometry/laneAnchors.json": "ac0dea4e776f91578148e870a73b2ed95e23b9b4c3164356d124c6d33c059cbd",
+    "Data/laneGeometry/lanePaths.geojson": "119945931ef99a8863b6fce9cab92792ab1e781a5bad9c3e73777fe67ed07292",
+    "Data/laneGeometry/laneRoute.json": "418b8cc127447eab594ed91cefec25bd962063ffd7bc8653fbb7db6c61111e70",
+    "Data/laneGeometry/sourceChains.json": "5f9a3738a30d1466e547d0403e6b3e0a75adb4317f3dcc2867f6c7f47d3a7270",
+    "Data/laneGeometry/sourceGuidedGeometry.json": "4b07affc2100a8f346ae46b676227b4e5f1aa6c2176299b11830f43d4c71e94e",
+    "Data/referenceIntervals.csv": "a48ed897a5ec0d001b268681e32ed226112a2a86c204062b48acb08516cf762b",
     "Data/vehicle.csv": "03d37c16f7291c275da18c013a426b75dac8a77640c12d638b7ec6fda468f1da"
   }
 }

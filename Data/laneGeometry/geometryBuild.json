@@ -7,11 +7,11 @@
   "modeledRoadJoins": [
     {
       "point": 54,
-      "unreconciled_gap_m": 2.92125819202304,
+      "unreconciled_gap_m": 0.127434288838371,
       "taper_m": 15,
       "joint": [
-        693391.024903948,
-        4520855.38746488
+        693392.445137085,
+        4520855.57789011
       ]
     },
     {
@@ -25,11 +25,11 @@
     },
     {
       "point": 175,
-      "unreconciled_gap_m": 2.92125819202304,
+      "unreconciled_gap_m": 0.127434288838371,
       "taper_m": 15,
       "joint": [
-        693391.024903948,
-        4520855.38746488
+        693392.445137085,
+        4520855.57789011
       ]
     },
     {
@@ -43,11 +43,11 @@
     },
     {
       "point": 306,
-      "unreconciled_gap_m": 2.96009716893615,
+      "unreconciled_gap_m": 0.394777995312661,
       "taper_m": 15,
       "joint": [
-        693390.986836689,
-        4520855.87988997
+        693392.435517579,
+        4520855.82765505
       ]
     },
     {
@@ -64,14 +64,14 @@
   "cameraGpsRead": false,
   "distanceCrs": 32614,
   "runtime": {
-    "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+    "python": "3.13.16 (tags/v3.13.16:cbc944f, Sep 30 2026, 19:17:50) [MSC v.1944 64 bit (AMD64)]",
     "numpy": "2.5.4",
     "scipy": "1.18.1"
   },
   "inputs": {
     "Annotation Data/annotations.csv": "5955a106a42a39934e914a479218ace8cdad1ac65119884744ae39b7e20e2cc5",
     "settings.json": "8df3a321a73fe6220b0e1b6844690c9397a2383b9855f4972a64111699fc2a0c",
-    "pipeline/04_lane/inputs/laneChoices.json": "3aca8cb65c4fe8907ddd29344f5d70c6a2bff8256e4c407b9c6dc22a43bdff61",
+    "pipeline/04_lane/inputs/laneChoices.json": "453b6ec98231177205f7ec7457be8045cbcebed8e5f609e384ef7fed8d1061b7",
     "pipeline/04_lane/inputs/reviewExclusions.json": "cc0c175948a5ccf54f55a24bce614b5b57b62e6dcf6a73e0a193abaeb5d7d559",
     "pipeline/04_lane/inputs/gis/curbs.json": "44ecb429b7bb1a9ed6d52c85715e33112983405f3f0998637fffda99e2496afe",
     "pipeline/04_lane/inputs/gis/curbs_000.json": "3f4616b1347d108b9f676c6c68daaa393509da71ac5285ee2fc2b35f206f9475",
@@ -134,10 +134,10 @@
   },
   "outputs": {
     "Data/laneGeometry/annotationsUtm.json": "dde90a7451384c80fa0cd3b64cca523a53ca650e890f485f5a681e7c1fdf5b68",
-    "Data/laneGeometry/sourceChains.json": "fe428120c4ed9118133feac91ffa86d37d1211c8cd674aa4abb196b14cc4edb3",
-    "Data/laneGeometry/sourceGuidedGeometry.json": "5a00608ead00db367bd4b828798d93140ff487ec83fea424497dab3e310a67ce",
-    "Data/laneGeometry/lanePaths.geojson": "3cfedded9c38d4e7c5c994d1e032bcd85a06a33715e54c1ab359f8c2557c0ebf",
-    "Data/laneGeometry/laneAnchors.json": "0bafeaa36fbbac864ac623f83aa9c21c28665d0647183aee97755835b4bbb177",
-    "Data/laneGeometry/laneRoute.json": "741ebf8b1dcce9c862648d4beff204f996adce7c9886b0736b136ccd78d55eaf"
+    "Data/laneGeometry/sourceChains.json": "5f9a3738a30d1466e547d0403e6b3e0a75adb4317f3dcc2867f6c7f47d3a7270",
+    "Data/laneGeometry/sourceGuidedGeometry.json": "4b07affc2100a8f346ae46b676227b4e5f1aa6c2176299b11830f43d4c71e94e",
+    "Data/laneGeometry/lanePaths.geojson": "119945931ef99a8863b6fce9cab92792ab1e781a5bad9c3e73777fe67ed07292",
+    "Data/laneGeometry/laneAnchors.json": "ac0dea4e776f91578148e870a73b2ed95e23b9b4c3164356d124c6d33c059cbd",
+    "Data/laneGeometry/laneRoute.json": "418b8cc127447eab594ed91cefec25bd962063ffd7bc8653fbb7db6c61111e70"
   }
 }

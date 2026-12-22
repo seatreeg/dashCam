@@ -4,7 +4,8 @@ author: ""
 format:
   html:
     toc: true
-    toc-depth: 2
+    toc-depth: 3
+    toc-expand: 2
     embed-resources: true
     css: docs/assets/document.css
 execute:
@@ -13,28 +14,30 @@ execute:
 
 ## Abstract
 
-This dataset combines position and movement data from four vehicle-mounted dashcams with vehicle telemetry and a position reference based on manually labeled locations. We drove the same route in Lincoln, Nebraska, three times on July 13, 2026. We refer to each trip around the route as a lap. Across the three laps, the cameras recorded over 50,000 GPS observations at nominal rates of 1 Hz for three cameras and 10 Hz for the fourth. We recorded vehicle telemetry through the OBD-II port and brake and turn signal activity from two wires on the trailer connector. After the drive, we manually marked 375 vehicle locations, which defined 374 intervals. We reconstructed the lane paths using Lincoln pavement markings and curblines, along with notes on the vehicle’s lane and maneuvers. Between marked locations, we estimated the vehicle’s position using the reconstructed path, distance traveled from OBD speed, and local elevation data.
+This dataset combines position and movement data from four vehicle-mounted dashcams with vehicle telemetry and a manually labeled location reference for an urban drive in Lincoln, Nebraska, on July 13, 2026. During the drive, the same path was completed three times (referred to as "laps"). Across the drive, over 50,000 camera positioning observations were obtained at 1 Hz for three cameras and 10 Hz for one camera. We connected to the OBD-II port and two wires on the trailer connector to save vehicle telemetry and brake light data across the drive. Following the drive, a set of 375 manually placed location points was created to mark the location of the car during the drive. These 375 points were used to make 374 car-position intervals. We reconstructed lane paths using Lincoln pavement markings and curblines, along with notes taken about the drive and intended path. Vehicle position between manually placed position markings was approximated using the vehicle path, odometry data, and an elevation map of the area where the drive took place.
 
 
 ## Background & Summary
 
-Each camera recorded GPS positions alongside its video. The cameras updated their positions at different times and at different rates, so we had to account for those differences when combining the data. We needed a separate reference for the vehicle’s path to assess the cameras’ GPS errors. GPS errors can be similar in size and direction across cameras, so even their average position can be biased.
+Positioning observations recorded by each of the cameras can provide time-indexed movement and position data alongside video, but since each camera varied in when it would update its positioning data, and some data sources varied in update frequency, the data had to be combined carefully.
 
-Four cameras recorded the same drive while a separate computer logged vehicle telemetry and the trailer connector’s brake and turn signals. We used published road markings and curblines alongside manually marked vehicle positions to reconstruct the path. We then used vehicle speed and local elevation to estimate where the vehicle was along that path over time. Where a reference position was available, we compared it with the camera’s GPS reading to estimate the position error.
+The vehicle path could not be obtained via GPS readings from the cameras themselves, as GPS readings can be inaccurate, and the strength and direction of the errors produced by GPS sensors are not independent, meaning averaged GPS readings can still have a strong bias from the true position of the vehicle.
+
+Four cameras recorded the same drive while a separate computer logged vehicle telemetry and brake light data. Published road marking and curbline datasets were used alongside manual position annotations to create a vehicle path, while vehicle speed and local elevation were used to turn that path into a continuous vehicle location reference. This location reference was then used to estimate the error of each GPS reading.
 
 ## Methods
 
 ### Study design and recording context
 
-We drove a 2023 Toyota 4Runner SR5 in Lincoln, Nebraska, on July 13, 2026. We used 10:28:00 UTC (5:28:00 a.m. Central Daylight Time) as the time origin for the drive. The final manual annotation was 3,952.47 seconds after that point, so the three annotated laps covered about an hour and six minutes. The recordings extended beyond the annotated laps because we allowed extra time to make sure the devices were running.
+The drive took place at 10:28:00 UTC (5:28:00 a.m. Central Daylight Time) in Lincoln, Nebraska. A 2023 Toyota 4Runner SR5 was used to complete the drive. The final manual annotation marking occurred about 3,953 seconds after the origin marking, making the entire drive, including all three laps, about an hour and six minutes. The actual recorded drive was longer, as there was additional padding time added to the drive to ensure that all of the devices were operational.
 
 
 
 ### Instrumentation and vehicle telemetry
 
-We used four dashcams: the Garmin Dash Cam X310, REDTIGER F7N Touch, ROVE R2-4K Dual, and GoPro HERO13 Black. We mounted all four near the rear-view mirror (@fig-dashcam-setup). The nominal GPS sampling rate was 1 Hz for the Garmin, REDTIGER, and ROVE and 10 Hz for the GoPro.
+The specific dashcams used in the drive were the Garmin Dash Cam X310, REDTIGER F7N Touch, ROVE R2-4K Dual, and a GoPro HERO13 Black. The four cameras were mounted near the rear-view mirror (@fig-dashcam-setup). The GPS extraction frequency was 1 Hz for the Garmin, REDTIGER, and ROVE dashcams and 10 Hz for the GoPro HERO13 Black.
 
-Dashcams often save footage in short clips. Our footage was split into 68 Garmin clips, two GoPro clips, 68 REDTIGER clips, and 67 ROVE clips.
+Modern dashcams often save footage in small clips, so the footage is split into 68 Garmin clips, two GoPro clips, 68 REDTIGER clips, and 67 ROVE clips.
 
 ![The four dashcams mounted near the vehicle's rear-view mirror.](images%20and%20figures/dashcam-setup.jpg){#fig-dashcam-setup fig-alt="Four dashcams mounted on the windshield around the rear-view mirror, viewed from inside the vehicle." width=100%}
 
@@ -42,7 +45,7 @@ Dashcams often save footage in short clips. Our footage was split into 68 Garmin
 
 ![](docs/assets/pipeline-original.svg){fig-alt="Project pipeline"}
 
-The analysis begins with the individual camera CSVs in [Data Raw/Dashcam Extract](Data%20Raw/Dashcam%20Extract/) and the [original Raspberry Pi log](Data%20Raw/pi/car_telemetry.csv). In this descriptor, these files are the source observations. We aligned the timestamps, converted speeds to common units, and combined the camera observations in one table. We then used manual annotations, [GIS data](pipeline/04_lane/inputs/gis/), [lane choices](pipeline/04_lane/inputs/laneChoices.json), and OBD speed to estimate the vehicle’s reference position. Where a reference was available, we calculated the position error for each camera GPS reading.
+The analysis begins with the individual camera CSVs found in [Data Raw/Dashcam Extract](Data%20Raw/Dashcam%20Extract/) and the [original Pi log](Data%20Raw/pi/car_telemetry.csv). In this descriptor, these CSVs are the source observations. Clocks and speed units were harmonized, and the observations were combined into a single table. Additional annotations, [GIS data](pipeline/04_lane/inputs/gis/), [lane choices](pipeline/04_lane/inputs/laneChoices.json), and OBD-based speed were then added to the CSV to provide a reference position and GPS errors.
 
 ![Analysis workflow from the individual camera CSVs and Pi log to synchronized tables, a reviewed spatial reference, and GPS-error analysis.](docs/assets/data-workflow.svg)
 
@@ -70,23 +73,23 @@ We used the same stationary-orientation protocol for GoPro, ROVE, and REDTIGER, 
 
 ### Time synchronization and unit harmonization
 
-The REDTIGER and ROVE cameras report speed in knots. Garmin reports speed in miles per hour, and GoPro reports it in kilometers per hour. In the combined camera table, all speeds are in meters per second.
+The REDTIGER and ROVE cameras initially report speed in knots. Garmin reports in miles per hour, and GoPro reports in kilometers per hour. The combined camera table converts all speeds into meters per second.
 
-The variable `timeSec` gives the number of seconds since the drive’s time origin. For each camera observation, we calculate the elapsed time from its UTC GPS timestamp and subtract the configured `cameraClockFastSec` value. All four camera corrections are zero for this drive.
+The `timeSec` variable is the number of seconds since the official drive began. For a camera observation, the GPS timestamp is converted to elapsed UTC time and the configured `cameraClockFastSec` value is subtracted. All four camera corrections are currently zero.
 
-Each camera reports a label for its GPS fix status. The accepted labels in this dataset are `fix`, `active`, `2D`, and `3D`. For GoPro, we accept either a 2D or a 3D fix for the horizontal position comparison. The GoPro readings in this drive were labeled `3D`.
+Each camera has a fix label to indicate the GPS fix state. The current fix labels in the dataset include fix, active, 2D, and 3D. The GoPro camera supports two different fix labels, 2D and 3D. We accept both as valid fixes.
 
-The Raspberry Pi logged vehicle telemetry and the trailer connector signals with an incorrect date and time, so we corrected its timestamps when combining the data. The mapping is `timeSec = (Pi timestamp − 2026-03-02 00:39:16) − 125.2 s`, as recorded in [settings.json](settings.json). We apply the correction once. Negative `timeSec` values in the vehicle table represent readings from before the drive’s time origin.
+The Pi clock, which was used to measure the vehicle telemetry and brake light data, started with an incorrect date and time and had to be offset in the combined dataset. The mapping is `timeSec = (Pi timestamp − 2026-03-02 00:39:16) − 125.2 s`, as recorded in [settings.json](settings.json). The correction is applied once, during combination. Negative `timeSec` values in [vehicle.csv](Data/vehicle.csv) are expected and represent the retained pre-origin portion of the log.
 
-We use [combineTelemetry.r](pipeline/02_extract/combineTelemetry.r) to produce [dashcams.csv](Data/dashcams.csv) and [vehicle.csv](Data/vehicle.csv). The camera table keeps one row per observation, preserving GoPro’s higher sampling rate. Within each camera, `readingIndex` follows chronological order across all clips, while `sampleIndex` identifies a reading within its source clip. The combination stage rejects duplicate timestamps within a camera and synchronized vehicle timestamps that do not increase.
+Combination creates a long-format camera table without reducing GoPro to the sampling rate of the other cameras. `readingIndex` is assigned chronologically within each camera across all clips. It is distinct from `sampleIndex`, which is local to a source clip. The combination stage rejects duplicate camera timestamps and non-increasing synchronized vehicle times. The result is [dashcams.csv](Data/dashcams.csv) together with [vehicle.csv](Data/vehicle.csv), produced by [combineTelemetry.r](pipeline/02_extract/combineTelemetry.r).
 
 ### Video review and manual annotation
 
-One reviewer watched the dashcam footage and marked actions such as stops. For each point, the reviewer estimated the vehicle’s location and assigned a subjective confidence value. A higher value meant the reviewer was more confident about the marked location.
+Manual annotations were created by one person viewing the dashcam footage. During annotation, the reviewer marked certain actions that had taken place during the drive, such as stopping, and recorded the predicted position along with a subjective confidence value. Areas with higher confidence indicate that the annotator strongly believed in the accuracy of the marked point, and points with lower confidence indicate that the annotator was unsure about the true location of the vehicle.
 
-The [original annotation file](Annotation%20Data/original_annotation/anno%208%2011%202026.csv) contains 375 points across three laps. Each point has a drive time, map position, lap identifier, confidence value, notes, and selected event triggers. Events include entering or leaving intersections, beginning or finishing stops, blinker activation, lane change boundaries, and turn boundaries outside intersections. A held location flag and a stop group identifier preserve repeated positions during stationary periods. Point identifiers are stable and run from 0 to 374.
+The [original annotation file](Annotation%20Data/original_annotation/anno%208%2011%202026.csv) contains 375 points across three laps. Each point has a drive time, map position, lap identifier, confidence value, notes, and selected event triggers. Events include entering or leaving intersections, beginning or finishing stops, blinker activation, lane change boundaries, and turn boundaries outside intersections. A held-location flag and a stop-group identifier preserve repeated positions during stationary periods. Point identifiers are stable and run from 0 to 374.
 
-The [review application](pipeline/03_annotate/) displays GoPro video, a Leaflet map with cached Esri imagery, nearby vehicle telemetry, and nearby camera GPS readings. The average of available camera fixes can center the map view without changing the coordinate selected by the reviewer. The original annotation file also retains the GPS values shown. Because the reviewer could see these readings while placing points, the annotations were not blinded to camera GPS.
+The current [review application](pipeline/03_annotate/) displays GoPro video, a Leaflet map using cached Esri imagery, and nearby vehicle telemetry. It also exposes nearby camera GPS values. An average of available camera fixes may center the map viewport, but it does not change a chosen annotation coordinate. The original annotation save also retains GPS display values. During annotation, the GPS values were visible, so the annotation points cannot be considered blinded to the GPS values.
 
 ### Imagery and spatial observations
 
@@ -112,7 +115,7 @@ The calculation uses east and north coordinates in WGS 84 / UTM zone 14N (EPSG:3
 
 [laneGeometry.py](pipeline/04_lane/laneGeometry.py) resamples the selected lines at approximately 0.5 m spacing and smooths their coordinates before calculating lane offsets. Where configured, it estimates the distance from a marking to a nearby, nearly parallel curb on the selected side. It interpolates and smooths the supported distances and places the base path halfway between the marking and curb. Other sections, and sections with insufficient curb support, use a common width of 3.6627 m, calculated as the median nearest-point separation between marking features 1469 and 1470. This reused width is an assumption for those sections, not a measurement of every lane. A saved shift in lane-width units then places the path in the intended lane.
 
-![One aerial view shows the two mapped sides: left in cyan and right in yellow. The dashed red line is calculated halfway between them. These are GIS marking features 1470 and 1469; their median separation of 3.6627 m supplies the common width.](docs/assets/lane-offset.png){#fig-lane-offset fig-alt="An aerial image with the left mapped side in cyan, the right mapped side in yellow, and a dashed red center line calculated halfway between them. All three lines are labeled directly." width=100%}
+![The yellow lines show pavement markings 1470 (left) and 1469 (right). Their median separation of 3.6627 m supplies the common width. The dashed red line shows the calculated center halfway between them.](docs/assets/lane-offset.png){#fig-lane-offset fig-alt="Two yellow pavement markings on an aerial image flank a dashed red line. Labels identify the left side, calculated center, and right side." width=100%}
 
 The code projects annotations onto the selected lane path while preserving their order along the road. Lane changes use a smooth sideways transition between the saved start and finish events. The implementation constructs the path in six fixed passes, updating projected event positions between passes; this is a fixed calculation, not a convergence test. Where the useful painted line ends near the traffic circle, selected curb features continue the road shape. The code joins and offsets those curbs, then blends them into the preceding lane path. Source-line ends can also be extended by up to 80 m in their endpoint direction to support nearby annotation projections; these extensions are modeled.
 
@@ -122,7 +125,7 @@ The code projects annotations onto the selected lane path while preserving their
 
 For intervals without a constructed road-line path, the code uses the annotation positions, recorded intersection and turn events, and saved maneuver directions. Outside intersections and recorded turns, these intervals use straight connections. Turns use curves aligned with the approach and departure directions. Recorded stop groups share a single modeled position. If adjacent moving paths end at different coordinates, the code uses their endpoint midpoint as the shared join and gradually applies the adjustment over at most 15 m on each side. These rules produce a continuous sequence of 374 intervals while leaving the original annotation CSV unchanged.
 
-![Join at annotation 54. The two generated paths initially end 2.92 m apart (a). The code brings them to a shared midpoint, spreading the adjustment over 15 m on each side (b).](docs/assets/lane-maneuvers.png){#fig-lane-maneuvers fig-alt="Join at annotation 54. The two generated paths initially end 2.92 m apart (a). The code brings them to a shared midpoint, spreading the adjustment over 15 m on each side (b)." width=100%}
+![Join at annotation 54. The two generated paths initially end 0.13 m apart (a). The code brings them to a shared midpoint, spreading the adjustment over 15 m on each side (b).](docs/assets/lane-maneuvers.png){#fig-lane-maneuvers fig-alt="Join at annotation 54. The two generated paths initially end 0.13 m apart (a). The code brings them to a shared midpoint, spreading the adjustment over 15 m on each side (b)." width=100%}
 
 [buildLaneGeometry.R](pipeline/04_lane/buildLaneGeometry.R) runs the geometry construction and writes the paths, derived annotation positions, and interval metadata to [Data/laneGeometry](Data/laneGeometry/). The lane geometry determines where the modeled vehicle can travel. OBD speed determines when it reaches positions along that path, as described below. The result is a modeled lane-center reference, not a surveyed vehicle trajectory. Saved lane choices, manual annotation positions, source-map alignment, reused widths, and inferred connections remain sources of uncertainty.
 
@@ -151,18 +154,23 @@ Here D is the integrated OBD distance. The reference position is evaluated at f(
 
 The [Data Raw](Data%20Raw/) directory contains camera-specific video folders and the original [Pi log](Data%20Raw/pi/car_telemetry.csv). Its [Dashcam Extract](Data%20Raw/Dashcam%20Extract/) subdirectory contains the four individual camera CSVs and clip manifests. Generated tables and geometry belong in [Data](Data/). Annotations and review saves belong in [Annotation Data](Annotation%20Data/). The [frozen GIS snapshot](pipeline/04_lane/inputs/gis/), [saved lane choices](pipeline/04_lane/inputs/laneChoices.json), [spatial-review exclusions](pipeline/04_lane/inputs/reviewExclusions.json), and elevation caches remain with [the lane-model inputs](pipeline/04_lane/inputs/); generated geometry is in [Data/laneGeometry](Data/laneGeometry/).
 
-CSV records use a header row and named columns. Blank fields represent missing values and are read as NA by the R workflow. A blank value is distinct from a numerical zero, a false flag, or an inactive electrical state. Camera names use the stable lowercase values garmin, gopro, redtiger, and rove. Geographic positions are stored in decimal degrees. GeoJSON coordinate arrays are ordered longitude, latitude; projected internal coordinates are east, north in EPSG:32614 metres.
-
 
 ### Non-tabular records
 
-[lanePaths.geojson](Data/laneGeometry/lanePaths.geojson) contains one path for each consecutive annotation pair, with coordinates stored as longitude and latitude. [laneAnchors.json](Data/laneGeometry/laneAnchors.json) records the original and derived annotation positions in projected metres and the distance each position was adjusted. [laneRoute.json](Data/laneGeometry/laneRoute.json) links intervals to times, construction methods, source-feature IDs, and retained spatial-review flags.
-
-The intermediate [sourceChains.json](Data/laneGeometry/sourceChains.json) retains the assembled source lines and modeled gaps. [sourceGuidedGeometry.json](Data/laneGeometry/sourceGuidedGeometry.json) retains lane widths, projected annotation positions, completed paths, shared joins, and stationary groups. The [geometry build record](Data/laneGeometry/geometryBuild.json) stores file hashes, coordinate-system information, and runtime versions. [runAnalysis.R](runAnalysis.R) rebuilds the numerical data and records the verified input and output hashes in [analysisBuild.json](audit/analysisBuild.json).
+| File and purpose | Map example |
+|---|---|
+| **[lanePaths.geojson](Data/laneGeometry/lanePaths.geojson)**<br>The modeled path between consecutive annotations. Each coordinate pair lists longitude first, then latitude.<br><br>The red line connects points 59 and 60. | ![Modeled path from point 59 to point 60](docs/assets/record-maps/01-path.jpg){.lightbox} |
+| **[laneAnchors.json](Data/laneGeometry/laneAnchors.json)**<br>The original click and the position used by the model, with east and north coordinates and the distance between them in metres.<br><br>At point 56, the model placed the car 0.51 m from the click. | ![Point 56 before and after fitting the path](docs/assets/record-maps/02-anchor.jpg){.lightbox} |
+| **[laneRoute.json](Data/laneGeometry/laneRoute.json)**<br>The start and end times of each segment, how it was built, the map features used and any review flags.<br><br>The red segment runs from point 55 to 56. Yellow shows one of its source markings. | ![Segment times and marking 9595](docs/assets/record-maps/03-route.jpg){.lightbox} |
+| **[sourceChains.json](Data/laneGeometry/sourceChains.json)**<br>The mapped lines joined to form lane boundaries and the gaps filled by the model.<br><br>Purple shows how the model connects markings 1469 and 4194 across a 35.93 m gap. | ![Modeled gap between two published markings](docs/assets/record-maps/04-chain.jpg){.lightbox} |
+| **[sourceGuidedGeometry.json](Data/laneGeometry/sourceGuidedGeometry.json)**<br>Lane widths, projected annotation positions, completed paths, shared endpoints and groups of annotations at the same stop.<br><br>The dashed red line shows the calculated center between the marking and the curb. | ![Calculated center between the lane marking and curb](docs/assets/record-maps/05-geometry.jpg){.lightbox} |
+| **[geometryBuild.json](Data/laneGeometry/geometryBuild.json)**<br>The coordinate system, software versions, file hashes and locations where modeled paths were joined.<br><br>At point 54, the two paths ended 0.13 m apart before they were joined. | ![Two paths joined at point 54](docs/assets/record-maps/06-join.jpg){.lightbox} |
+| **[runAnalysis.R](runAnalysis.R)**<br>The script that rebuilds the numerical data and runs the verification checks.<br><br>The map shows one modeled position per second from its output `carPath.csv`. | ![Positions from carPath.csv, 525 to 532 seconds](docs/assets/record-maps/07-progress.jpg){.lightbox} |
+| **[analysisBuild.json](audit/analysisBuild.json)**<br>The hashes used to verify the settings, inputs and outputs of the analysis.<br><br>The map uses the verified output `gpsErrors.csv`. Blue dots show the four camera fixes at 529 s. Red marks the modeled car position. | ![Four GPS fixes and the modeled position at 529 seconds](docs/assets/record-maps/08-fixes.jpg){.lightbox} |
 
 ### Column dictionaries
 
-The following 12 tables reproduce the column tables from the original README_MAIN.qmd, in the same order. They cover the original Pi log, all four native camera extractions, combined cameras, synchronized vehicle data, the preserved original annotation, simplified annotations, the display reference, GPS errors, and interval quality. 
+
 
 
 #### Table 1. Original Pi recorder log
@@ -408,19 +416,77 @@ File: [Data/referenceIntervals.csv](Data/referenceIntervals.csv).
 
 ### Inertial units and baseline checks
 
-The saved GoPro, ROVE, and REDTIGER sensor offsets and scale factors are applied without removing gravity or rotating the readings into vehicle coordinates. During sustained stops in each lap, we found median REDTIGER integer values of X = −1 and Y = −3, corresponding to approximately −0.0296 g and −0.1077 g after correction. These two components do not have to combine to 1 g because the third component is unavailable. Stop values cannot by themselves distinguish mounting tilt, road grade, sensor bias, and firmware processing.
+The corrected values were found using the following formula.
+
+::: {.equation}
+Corrected value = (raw value − offset) × scale factor
+:::
+
+The [offset and scale factor](pipeline/02_extract/sensorCalibration.json) were obtained from the earlier box rotation calibration.
+
+These values were not corrected for gravity or aligned with the vehicle’s axes. They are shown relative to each camera’s own sensor axes.
 
 ### Checks during the designated stationary periods
 
-We used full-rate inertial samples to [check the initial stop, the two pauses between laps, and the final stop](pipeline/05_analysis/checkStationary.py). We trimmed 15 seconds from both ends of each annotated stop. For each retained sample, the nearest OBD record had to be within 0.25 seconds, show an active connection, and report zero speed. The final interval ended when OBD coverage ended. In the [results for all four stops](Data/inertial/stationaryReview.json), REDTIGER’s median raw integer readings were −1 on X and −3 on Y. GoPro’s gyroscope also showed small nonzero readings at rest, with a different baseline at each stop.
+There were [four planned long stops](pipeline/05_analysis/checkStationary.py) during the drive: before starting the drive, between laps 1 and 2, between laps 2 and 3, and at the end of the drive.
+
+During these stops, the accelerometer and gyroscope readings were kept at their maximum sampling frequencies. The first and last 15 seconds of these stops were ignored as a buffer to ensure the car was fully stationary during measurement.
+
+During the stops, REDTIGER's median raw accelerometer readings for X and Y were −1 and −3, respectively. Both the GoPro and ROVE accelerometers had [stationary readings](Data/inertial/stationaryReview.json) slightly below 1 g. These readings varied between stops.
+
+![Median three-axis acceleration magnitude at each stop. The dashed line marks 1 g. REDTIGER records only two usable axes, so its total magnitude is unavailable.](docs/assets/stationary-acceleration.png){#fig-stationary-acceleration .lightbox fig-alt="At the four stops, GoPro medians range from 0.989 to 0.993 g and ROVE medians from 0.944 to 0.949 g." width=100%}
+
+<details class="stop-map">
+<summary>Map of the four modeled stop positions</summary>
+
+![](docs/assets/stops-map.jpg){.lightbox fig-alt="Aerial view of the starting area. An inset separates the four modeled stop locations, which cluster along a landscaped strip in this image." width=100%}
+
+The four modeled stop positions lie within 1.7 m of one another. They appear over a landscaped strip in this aerial image. The markers show the positions used in the model. The car’s exact position at each stop remains uncertain.
+
+</details>
 
 
 
 
+
+### Annotation timing diagnostic
+
+When we build the reference car location, the reference car is required to progress from each annotation point to the next smoothly during the recorded time frame. For example, the car may have to travel from point 1 to point 2 in 20 seconds and from point 2 to point 3 in 10 seconds. The speed is scaled to ensure that the reference car arrives at each point at the correct time.
+
+To check the reliability of the annotation marks, we compared the original reference with a reference that starts at the previous point but does not scale its speed to arrive at the correct time. Instead, it continues along the path at the [recorded OBD speed](Data/vehicle.csv).
+
+We also compared the two paths against the [average GPS position](Data/gpsErrors.csv) of the four cameras when passing through an annotation point.
+
+![Both estimates start at point 55. Panel A shows how far each travels along the same path. Panel B shows each position’s straight-line distance to the unadjusted four-camera GPS average. At 525.43 s, both positions are 3.10 m from the GPS average, interpolated between 525 and 526 s. The table uses only whole-second observations. A large difference flags point 56 for review. The cameras can share a GPS bias.](docs/assets/annotation-56.png){#fig-annotation-56 .lightbox fig-alt="Both estimates start at the same position, 3.10 m from the interpolated GPS average. They diverge near point 56 and nearly meet at point 57. At 529 seconds, the scaled reference is 29.02 m from the GPS average and the unscaled estimate is 3.50 m away." width=100%}
+
+![At 529 s, the blue dots show the four camera GPS fixes. Each light blue line joins one fix to the GPS average (gold star). The red and cyan lines connect the scaled reference and the unscaled OBD estimate to that same average. The dashed white line follows the modeled path.](docs/assets/gps-529.jpg){#fig-timing-map .lightbox fig-alt="Four blue GPS readings connect to a gold star marking their average. The scaled reference is 29.02 m from the average and the unscaled OBD estimate is 3.50 m away." width=100%}
+
+<details>
+<summary>Positions at the exact time of point 56 (528.65 s)</summary>
+
+![At the recorded time for point 56, the scaled reference (red circle) has traveled 14.88 m from point 55. The estimate using unscaled OBD speed (cyan square) is 28.84 m farther along the same path.](docs/assets/annotation-56-map.jpg){#fig-timing-exact .lightbox fig-alt="At 528.65 seconds the reference is at point 56, while the unscaled estimate is 43.72 metres from point 55 toward point 57." width=100%}
+
+</details>
+
+<details open>
+<summary>Distance to the four-camera GPS average near point 56</summary>
+
+| Drive time (s) | Scaled reference (m) | Unscaled OBD estimate (m) |
+|---:|---:|---:|
+| 526 | 7.69 | 3.05 |
+| 527 | 16.46 | 2.81 |
+| 528 | 25.76 | 3.25 |
+| 529 | 29.02 | 3.50 |
+| 530 | 21.39 | 3.68 |
+| 531 | 13.81 | 3.55 |
+| 532 | 6.98 | 3.65 |
+| **Mean** | **17.30** | **3.36** |
+
+</details>
 
 ## Data Overview
 
-The saved collection contains 51,460 original camera observations, 38,767 synchronized vehicle rows, and 375 annotations defining 374 intervals. The reference spans 0–3952.47 s; camera observations extend to 3994 s, so some final observations fall outside reference coverage. Table 13 gives file-level record counts from the current checkout. Counts describe the available records, not independent experimental replicates or evidence of positioning accuracy.
+The saved collection contains 51,460 original camera observations, 38,767 synchronized vehicle rows, and 375 annotations defining 374 intervals. The reference spans 0–3,952.47 s. Camera observations extend to 3,994 s, so some final observations fall outside reference coverage.
 
 **Table 13. Record counts in the current working dataset.**
 
@@ -470,8 +536,3 @@ The saved collection contains 51,460 original camera observations, 38,767 synchr
 3. Fisher, C. J. *AN-1057: Using an Accelerometer for Inclination Sensing*. Analog Devices. <https://www.analog.com/en/resources/app-notes/2020/07/22/16/49/an-1057.html>. Offset and sensitivity calibration principles.
 4. City of Lincoln. *Marking, layer 0, LTUTraffic/Markings*. [ArcGIS REST service](https://gis.lincoln.ne.gov/public/rest/services/LTUTraffic/Markings/MapServer/0). Route-area snapshot retrieved 16 November 2026; original responses are retained in [inputs/gis](pipeline/04_lane/inputs/gis/).
 5. City of Lincoln. *Curb Lines, layer 0, LTUStreetMaintenance/PavementCurblines*. [ArcGIS REST service](https://gis.lincoln.ne.gov/public/rest/services/LTUStreetMaintenance/PavementCurblines/MapServer/0). Route-area snapshot retrieved 16 November 2026; original responses are retained in [inputs/gis](pipeline/04_lane/inputs/gis/).
-
-
-
-
-

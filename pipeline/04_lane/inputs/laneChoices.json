@@ -93,6 +93,7 @@
         ]
       ],
       "seed_id": 1469,
+      "exclude_ids": [9592],
       "rules": [
         7
       ],

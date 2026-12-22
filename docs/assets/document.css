@@ -39,3 +39,51 @@ img[src*='pipeline-original'], .pipeline { max-height: 1000px; }
 .draft-note { color: var(--muted); font: 13px/1.5 system-ui, sans-serif; }
 @media (max-width: 750px) { .document { padding: 25px 18px 60px; } h1 { font-size: 27px; } body { font-size: 16px; } table { font-size: 11px; } th, td { padding: 7px 5px; } .toc ul { columns: 1; } }
 @media print { @page { size: A4 landscape; margin: 15mm; } .document { max-width: none; padding: 0; } body { font-size: 10pt; } h1 { font-size: 23pt; } h2 { font-size: 17pt; break-after: avoid; } h3, h4 { break-after: avoid; } table { font-size: 8pt; } thead { display: table-header-group; } tr { break-inside: avoid; } p { orphans: 3; widows: 3; } .toc { display: none; } a { color: inherit; } img { max-height: 160mm; } }
+
+#non-tabular-records table { table-layout:fixed; width:100%; border-collapse:collapse; font:15px/1.53 system-ui,sans-serif; color:#263d43 }
+#non-tabular-records table th { font-size:13px; font-weight:650; color:#304e56; background:#eef4f5; padding:11px 14px; border-top:2px solid #36616b; }
+#non-tabular-records table th:first-child { width:45% }
+#non-tabular-records table tbody tr { break-inside:avoid; }
+#non-tabular-records table td { vertical-align:middle; padding:13px 14px; overflow-wrap:anywhere; border-bottom:1px solid #d3dfe4; }
+#non-tabular-records table td:first-child { padding-right:24px; }
+#non-tabular-records td strong a { display:inline-block; font-weight:650; color:#0c566d; font-size:1.14em; line-height:1.25; margin-bottom:.5em; text-decoration-thickness:1px; text-underline-offset:3px; }
+#non-tabular-records td img { width:100%; margin:0; display:block; height:auto; border-radius:4px }
+#non-tabular-records td a.lightbox { display:block; cursor:zoom-in; }
+#non-tabular-records td a.lightbox:hover { outline:2px solid #42686f; outline-offset:2px }
+#non-tabular-records td code {color:#23363f; background:#eaf0f2; font-size:.85em;}
+@media(max-width:770px){
+ #non-tabular-records table {font-size:15px;}
+ #non-tabular-records thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ #non-tabular-records tbody,#non-tabular-records tr,#non-tabular-records td { display:block; width:100%; }
+ #non-tabular-records table td:first-child { padding:22px 6px 12px; border:0 }
+ #non-tabular-records table td+td { padding:0 6px 22px }
+}
+@media print{#non-tabular-records table {font-size:10pt;} #non-tabular-records td img {margin:0;} }
+details.stop-map, #annotation-timing-diagnostic details {
+  padding: .75rem 1rem; border: 1px solid #d9e1e5; border-radius: 5px;
+  font: 15px/1.45 system-ui,sans-serif; color: #284653; margin: 1rem 0;
+}
+details.stop-map summary, #annotation-timing-diagnostic details summary { cursor:pointer; color: #174f65; font-weight:600; }
+#annotation-timing-diagnostic details table {font-variant-numeric: tabular-nums; font-size:14px; margin-bottom:.3rem;}
+#annotation-timing-diagnostic details tbody tr:last-child td { border-top:1.5px solid #8aa1aa; background:#eef4f5; }
+#annotation-timing-diagnostic details thead th {vertical-align:bottom}
+#annotation-timing-diagnostic details td:first-child {white-space:nowrap;}
+#inertial-units-and-baseline-checks .equation { text-align:center; font-family:Georgia,serif; margin:1.1rem 0; padding:.7rem .2rem; font-size:1.11em; color:#142f3c; background:#f5f8fa; }
+#fig-stationary-acceleration, #fig-annotation-56 { margin-top:1.65rem; }
+figure figcaption {font:14px/1.5 system-ui,sans-serif; color:#45616c;}
+#quarto-document-content figcaption {text-align:left;}
+#quarto-document-content .quarto-figure img {margin-top:0; margin-bottom:0;}
+#quarto-document-content .quarto-figure { margin:1.35rem auto 1.25rem; }
+#quarto-document-content .quarto-figure figure {margin-bottom:0;}
+#data-overview table th:nth-child(1) {width:41%}
+#data-overview table th:nth-child(2) {width:46%}
+#data-overview table th:last-child {width:13%}
+#data-overview td:last-child {font-variant-numeric:tabular-nums;}
+@media(max-width:770px) {
+  #annotation-timing-diagnostic details table {font-size:13px;}
+  #data-overview table th:first-child {width:39%}
+  #data-overview table th:nth-child(2) {width:42%}
+  #data-overview table th:last-child {width:19%}
+  #column-dictionaries .level4 {overflow-x:auto}
+  #column-dictionaries .level4 table {min-width:660px}
+}
